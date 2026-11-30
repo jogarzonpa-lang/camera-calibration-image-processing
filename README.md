@@ -1,66 +1,66 @@
-# Calibración de cámara y transformaciones geométricas y de intensidad en imágenes
+# Camera Calibration and Geometric & Photometric Image Transformations
 
-Estudio experimental del flujo básico de procesamiento en visión por computador: desde la estimación de los parámetros intrínsecos de una cámara real hasta la segmentación de objetos por color, pasando por transformaciones fotométricas y geométricas.
+An experimental study of the core computer-vision processing chain. It goes from estimating the intrinsic parameters of a real camera, through photometric and geometric transformations, to color-based object segmentation.
 
 ---
 
-## Pregunta de investigación
+## Research question
 
-¿Cómo afectan la calibración de la cámara, las transformaciones de intensidad y las transformaciones geométricas a la información que se puede extraer de una imagen? ¿Qué tan bien se pueden segmentar objetos reales usando solo el color?
+How do camera calibration, intensity transformations and geometric transformations affect the information that can be extracted from an image? How well can real objects be segmented using color alone?
 
-## Metodología
+## Methodology
 
-1. **Calibración de cámara (modelo pinhole + distorsión radial/tangencial)**
-   - Captura de 24 imágenes de un tablero de ajedrez de 7×10 esquinas internas con la cámara de un celular.
-   - Detección y refinamiento subpíxel de esquinas (`findChessboardCorners`, `cornerSubPix`).
-   - Estimación de la matriz intrínseca **K** y de los coeficientes de distorsión con `calibrateCamera`, y corrección de la distorsión.
-2. **Transformaciones de intensidad a nivel de píxel**: brillo, contraste, corrección gamma y operaciones aritméticas (suma, resta, multiplicación y división) entre la misma escena de día y de noche.
-3. **Transformaciones geométricas en coordenadas homogéneas**: composición de matrices 3×3 de traslación, rotación y escala, aplicadas con `warpPerspective` para generar una secuencia animada (GIF).
-4. **Distribución de intensidades**: histogramas, función de distribución acumulada (CDF) y ecualización de histograma en condiciones de buena y poca luz.
-5. **Segmentación por color**: espacios HSV y LAB, una máscara de región de interés (la mesa), operaciones morfológicas y análisis de contornos para detectar y medir objetos de distintos colores.
+1. **Camera calibration (pinhole model + radial/tangential distortion)**
+   - 24 images of a 7×10 inner-corner chessboard captured with a smartphone camera.
+   - Corner detection with sub-pixel refinement (`findChessboardCorners`, `cornerSubPix`).
+   - Estimation of the intrinsic matrix **K** and the distortion coefficients with `calibrateCamera`, followed by undistortion.
+2. **Pixel-level intensity transformations**: brightness, contrast, gamma correction, and arithmetic operations (addition, subtraction, multiplication, division) between day and night captures of the same scene.
+3. **Geometric transformations in homogeneous coordinates**: composed 3×3 translation, rotation and scaling matrices, applied with `warpPerspective` to produce an animated sequence (GIF).
+4. **Intensity distribution analysis**: histograms, cumulative distribution function (CDF) and histogram equalization under good and poor lighting.
+5. **Color segmentation**: HSV and LAB color spaces, a region-of-interest mask (the table), morphological operations and contour analysis to detect and measure objects of different colors.
 
-## Resultados principales
+## Key results
 
-| Resultado | Valor |
+| Result | Value |
 |---|---|
-| Error RMS de reproyección | **≈ 0.28 px** |
-| Distancias focales (fx, fy) | 280.4 / 281.6 px (píxeles prácticamente cuadrados) |
-| Distorsión dominante | Radial tipo barril, corregida con éxito |
+| RMS reprojection error | **≈ 0.28 px** |
+| Focal lengths (fx, fy) | 280.4 / 281.6 px (nearly square pixels) |
+| Dominant distortion | Radial barrel distortion, successfully corrected |
 
-- La ecualización de histograma recupera detalle en las zonas oscuras de la escena nocturna, aunque aumenta el ruido.
-- La máscara de la mesa reduce de forma notable los falsos positivos en la segmentación por color.
+- Histogram equalization recovers detail in the dark regions of the night scene, at the cost of more noise.
+- The table mask greatly reduces false positives in color segmentation.
 
-El análisis completo (teoría, metodología y discusión) está en [`Documentacion/informe_tecnico.md`](Documentacion/informe_tecnico.md) y en el reporte web [`index.html`](index.html).
+The full analysis (theory, methodology and discussion) is in [`Documentacion/informe_tecnico.md`](Documentacion/informe_tecnico.md) and in the web report [`index.html`](https://jogarzonpa-lang.github.io/camera-calibration-image-processing/) (both in Spanish).
 
-## Estructura
+## Project structure
 
 ```
-├── calibracion_y_procesamiento_imagenes.ipynb   # notebook principal y reproducible
+├── calibracion_y_procesamiento_imagenes.ipynb   # main, reproducible notebook
 ├── requirements.txt
-├── index.html                                   # reporte web del estudio
+├── index.html                                   # web report
 ├── Dataset/
-│   ├── Tablero/        # imágenes para la calibración
-│   ├── Fachada/        # escena de día y de noche
-│   ├── paisaje.jpg     # transformaciones geométricas
-│   └── escritorio.jpg  # segmentación por color
-├── Resultados/         # figuras y salidas de cada experimento
-└── Documentacion/      # informe técnico (MD y PDF)
+│   ├── Tablero/        # chessboard images for calibration
+│   ├── Fachada/        # day and night scene
+│   ├── paisaje.jpg     # geometric transformations
+│   └── escritorio.jpg  # color segmentation
+├── Resultados/         # figures and outputs of each experiment
+└── Documentacion/      # technical report (MD and PDF)
 ```
 
-## Cómo ejecutarlo
+## How to run
 
 ```bash
 python -m pip install -r requirements.txt
 jupyter notebook calibracion_y_procesamiento_imagenes.ipynb
 ```
 
-> El GIF de las transformaciones geométricas se guarda en `Resultados/transformaciones_geometricas/transformaciones.gif`.
+> The geometric-transformation GIF is saved to `Resultados/transformaciones_geometricas/transformaciones.gif`.
 
-**Tecnologías:** Python · OpenCV · NumPy · Matplotlib · Pillow
+**Tech stack:** Python · OpenCV · NumPy · Matplotlib · Pillow
 
 ---
 
-### Autoría
+### Authorship
 
-Proyecto desarrollado en equipo en la Universidad Nacional de Colombia, Sede Medellín, por **Jose Sebastián Garzón Parra**, Santiago Betancur Montoya, Reinaldo David López Narváez y Mónica Paola Vargas Tirado.
-**Mi aporte principal:** el módulo de segmentación de objetos por color (HSV/LAB, máscaras y morfología).
+Team project developed at Universidad Nacional de Colombia (Medellín) by **José Sebastián Garzón Parra**, Santiago Betancur Montoya, Reinaldo David López Narváez and Mónica Paola Vargas Tirado.
+**My main contribution:** the color-based object segmentation module (HSV/LAB, masks and morphology).
